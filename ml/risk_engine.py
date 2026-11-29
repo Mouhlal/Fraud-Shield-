@@ -2,6 +2,7 @@ import json
 import joblib
 import numpy as np
 import pandas as pd
+from ml.explainability import FraudExplainer 
 
 from pathlib import Path
 
@@ -33,6 +34,7 @@ class RiskEngine:
             METADATA_PATH / "risk_config.json"
         ) as f:
             self.config = json.load(f)
+        self.fraud_explainer = None
 
     def get_risk_level(self, score):
 
@@ -98,3 +100,53 @@ class RiskEngine:
             "alert": bool(prediction),
             "model_version": self.config["version"]
         }
+    def predict_with_explanation(
+        self,
+        transaction,
+        top_n=5
+    ):
+
+        result = self.predict(transaction)
+
+        if self.fraud_explainer is None:
+
+            self.fraud_explainer = FraudExplainer(
+            model=self.rf_model
+            )
+
+        explanation = self.fraud_explainer.explain(
+        transaction,
+        top_n=top_n
+    )
+
+        df = pd.DataFrame(
+            [transaction]
+        )[self.config["features"]]
+
+        df = df.apply(
+            pd.to_numeric,
+            errors="raise"
+        )
+
+        raw_anomaly = -self.iso_model.score_samples(df)
+
+        anomaly_score = float(
+            self.anomaly_scaler.transform(
+                raw_anomaly.reshape(-1, 1)
+            )[0, 0]
+    )
+
+        explanation["anomaly_risk_points"] = (
+            anomaly_score *
+            self.config["iso_weight"] *
+            100
+    )
+
+        explanation["reconstructed_risk_score"] = (
+            explanation["total_rf_risk_points"] +
+            explanation["anomaly_risk_points"]
+        )
+
+        result["explanation"] = explanation
+
+        return result
