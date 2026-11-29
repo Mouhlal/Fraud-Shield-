@@ -1,0 +1,7 @@
+{
+    "roc_auc": 0.9327833409797895,
+    "average_precision": 0.09885344350938842,
+    "missed_frauds_rf": 18,
+    "recovered_frauds": 0,
+    "additional_false_alerts": 78
+}
