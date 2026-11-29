@@ -1,0 +1,11 @@
+{
+    "total_transactions": 284807,
+    "total_features": 30,
+    "normal_transactions": 284315,
+    "fraud_transactions": 492,
+    "fraud_rate": 0.1727485630620034,
+    "missing_values": 0,
+    "duplicates": 1081,
+    "total_amount": 25162590.01,
+    "fraud_amount": 60127.97
+}

@@ -1,12 +1,44 @@
+# Python
 .venv/
+venv/
 __pycache__/
 *.pyc
-.ipynb_checkpoints/
-.DS_Store
-.env
 
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# macOS
+.DS_Store
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Datasets
 data/raw/*
 data/processed/*
 data/rejected/*
 
+# Machine Learning artifacts
 artifacts/models/*
+*.joblib
+*.pkl
+
+# Django
+db.sqlite3
+media/
+staticfiles/
+
+# React / Node.js
+node_modules/
+dist/
+build/
+
+# Tests and logs
+.pytest_cache/
+.coverage
+*.log
+
+# Keep empty directories
+!.gitkeep
