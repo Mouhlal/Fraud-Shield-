@@ -42,7 +42,7 @@ const NAV_GROUPS = [
 export function Sidebar({ mobileOpen, onClose }) {
   const { isAdmin } = useAuth();
 
-  const content = (
+  const renderContent = (isMobile = false) => (
     <div className="flex h-full flex-col bg-slate-900 text-slate-200">
       <div className="flex h-16 items-center justify-between border-b border-slate-800 px-5">
         <div className="flex items-center gap-2.5">
@@ -56,17 +56,19 @@ export function Sidebar({ mobileOpen, onClose }) {
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close navigation"
-          className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden"
-        >
-          <X className="h-5 w-5" />
-        </button>
+        {isMobile && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close navigation"
+            className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        )}
       </div>
 
-      <nav aria-label="Primary" className="flex-1 space-y-6 overflow-y-auto px-3 py-5">
+      <nav aria-label={isMobile ? "Mobile Navigation" : "Primary"} className="flex-1 space-y-6 overflow-y-auto px-3 py-5">
         {NAV_GROUPS.map((group) => {
           const visibleItems = group.items.filter(
             (item) => !item.adminOnly || isAdmin
@@ -120,7 +122,7 @@ export function Sidebar({ mobileOpen, onClose }) {
 
   return (
     <>
-      <aside className="hidden w-64 shrink-0 lg:block">{content}</aside>
+      <aside className="hidden w-64 shrink-0 lg:block">{renderContent(false)}</aside>
       {mobileOpen && (
         <div className="fixed inset-0 z-40 flex lg:hidden">
           <div
@@ -128,7 +130,7 @@ export function Sidebar({ mobileOpen, onClose }) {
             onClick={onClose}
             aria-hidden="true"
           />
-          <aside className="relative z-50 w-64 max-w-[80vw]">{content}</aside>
+          <aside className="relative z-50 w-64 max-w-[80vw]">{renderContent(true)}</aside>
         </div>
       )}
     </>

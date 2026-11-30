@@ -65,7 +65,8 @@ describe("AuthContext and ProtectedRoute", () => {
       </MemoryRouter>
     );
 
-    await user.type(screen.getByLabelText(/Username/i), "analyst1");
+    const usernameInput = await screen.findByLabelText(/Username/i);
+    await user.type(usernameInput, "analyst1");
     await user.type(screen.getByLabelText(/Password/i), "Secret123!");
     await user.click(screen.getByRole("button", { name: /Sign in/i }));
 

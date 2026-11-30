@@ -42,9 +42,9 @@ La **Phase 7** (Backend Django) est partiellement réalisée :
 | Phase 8 | 8.5 Transactions & Import CSV | COMPLETED | `lint`, `vitest (9/9)`, `build` OK | `380080f` | Oui |
 | Phase 8 | 8.6 Risk Analysis & Explainable AI (SHAP) | COMPLETED | `lint`, `vitest (10/10)`, `build` OK | `703250a` | Oui |
 | Phase 8 | 8.7 Alert Management | COMPLETED | `lint`, `vitest (11/11)`, `build` OK | `33ba344` | Oui |
-| Phase 8 | 8.8 Administration, Modèles & Exports | COMPLETED | `lint`, `vitest (14/14)`, `build` OK | En cours | En cours |
-| Phase 8 | 8.9 Validation & Optimisation Frontend (`v0.8.0`) | IN_PROGRESS | - | - | - |
-| Phase 9 | 9.1 Industrialisation ML | TODO | - | - | - |
+| Phase 8 | 8.8 Administration, Modèles & Exports | COMPLETED | `lint`, `vitest (14/14)`, `build` OK | `6dfc02c` | Oui |
+| Phase 8 | 8.9 Validation & Optimisation Frontend (`v0.8.0`) | COMPLETED | `lint`, `vitest (17/17)`, `build` OK | En cours | En cours |
+| Phase 9 | 9.1 Industrialisation ML | IN_PROGRESS | - | - | - |
 | Phase 9 | 9.2 Dockerisation complète | TODO | - | - | - |
 | Phase 9 | 9.3 CI/CD GitHub Actions | TODO | - | - | - |
 | Phase 9 | 9.4 Data Engineering avec Airflow (Extension) | TODO | - | - | - |
