@@ -7,17 +7,11 @@ import AlertsPage from "./pages/AlertsPage";
 import DashboardPage from "./pages/DashboardPage";
 import ImportCsvPage from "./pages/ImportCsvPage";
 import LoginPage from "./pages/LoginPage";
+import ModelPerformancePage from "./pages/ModelPerformancePage";
 import RiskAnalysisPage from "./pages/RiskAnalysisPage";
+import SettingsPage from "./pages/SettingsPage";
 import TransactionsPage from "./pages/TransactionsPage";
-
-function SectionPlaceholder({ title, description }) {
-  return (
-    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-      <h1 className="text-lg font-semibold text-slate-900">{title}</h1>
-      <p className="mt-1 text-sm text-slate-500">{description}</p>
-    </div>
-  );
-}
+import UsersPage from "./pages/UsersPage";
 
 export function AppRoutes() {
   return (
@@ -35,35 +29,16 @@ export function AppRoutes() {
         <Route path="/import" element={<ImportCsvPage />} />
         <Route path="/predict" element={<RiskAnalysisPage />} />
         <Route path="/alerts" element={<AlertsPage />} />
-        <Route
-          path="/models"
-          element={
-            <SectionPlaceholder
-              title="Model Performance"
-              description="ML evaluation metrics and thresholds."
-            />
-          }
-        />
+        <Route path="/models" element={<ModelPerformancePage />} />
         <Route
           path="/users"
           element={
             <ProtectedRoute allowedRoles={["ADMIN"]}>
-              <SectionPlaceholder
-                title="User Management"
-                description="Manage analyst and administrator accounts."
-              />
+              <UsersPage />
             </ProtectedRoute>
           }
         />
-        <Route
-          path="/settings"
-          element={
-            <SectionPlaceholder
-              title="Profile & Settings"
-              description="Account settings and password management."
-            />
-          }
-        />
+        <Route path="/settings" element={<SettingsPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
