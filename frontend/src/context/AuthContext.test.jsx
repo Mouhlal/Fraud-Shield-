@@ -20,6 +20,26 @@ vi.mock("../api/authApi", () => ({
   },
 }));
 
+vi.mock("../api/dashboardApi", () => ({
+  dashboardApi: {
+    getOverview: vi.fn().mockResolvedValue({
+      kpis: {},
+      risk_distribution: {},
+      alert_status_distribution: {},
+      transaction_trends: [],
+      recent_alerts: [],
+      recent_transactions: [],
+    }),
+    getModelMetrics: vi.fn(),
+  },
+}));
+
+vi.mock("react-chartjs-2", () => ({
+  Line: () => <div />,
+  Doughnut: () => <div />,
+  Bar: () => <div />,
+}));
+
 describe("AuthContext and ProtectedRoute", () => {
   beforeEach(() => {
     sessionStorage.clear();

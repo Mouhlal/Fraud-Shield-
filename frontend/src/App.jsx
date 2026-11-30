@@ -3,6 +3,7 @@ import ProtectedRoute from "./components/auth/ProtectedRoute";
 import { AppLayout } from "./components/layout/AppLayout";
 import { AuthProvider } from "./context/AuthContext";
 import { ToastProvider } from "./context/ToastContext";
+import DashboardPage from "./pages/DashboardPage";
 import LoginPage from "./pages/LoginPage";
 
 function SectionPlaceholder({ title, description }) {
@@ -25,15 +26,7 @@ export function AppRoutes() {
           </ProtectedRoute>
         }
       >
-        <Route
-          path="/"
-          element={
-            <SectionPlaceholder
-              title="Fraud Analytics Dashboard"
-              description="Interactive KPIs, trends, and alerts overview."
-            />
-          }
-        />
+        <Route path="/" element={<DashboardPage />} />
         <Route
           path="/transactions"
           element={
