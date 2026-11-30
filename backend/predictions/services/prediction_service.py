@@ -7,7 +7,7 @@ from alerts.models import Alert
 from .ml_service import predict_transaction
 
 
-def process_transaction(data, user):
+def process_transaction(data, user, batch=None):
 
     result = predict_transaction(data)
 
@@ -21,7 +21,8 @@ def process_transaction(data, user):
                 for i in range(1, 29)
             },
             actual_class=data.get("actual_class"),
-            created_by=user
+            created_by=user,
+            batch=batch,
         )
 
         prediction = Prediction.objects.create(

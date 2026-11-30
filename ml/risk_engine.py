@@ -2,7 +2,7 @@ import json
 import joblib
 import numpy as np
 import pandas as pd
-from ml.explainability import FraudExplainer 
+from ml.explainability import FraudExplainer
 
 from pathlib import Path
 
@@ -49,7 +49,7 @@ class RiskEngine:
 
         return "CRITICAL"
 
-    def predict(self, transaction):
+    def _prepare_dataframe(self, transaction):
 
         features = self.config["features"]
 
@@ -68,6 +68,10 @@ class RiskEngine:
 
         if not np.isfinite(df.to_numpy()).all():
             raise ValueError("Invalid feature values")
+
+        return df
+
+    def _score_dataframe(self, df):
 
         fraud_score = float(
             self.rf_model.predict_proba(df)[0, 1]
@@ -91,7 +95,7 @@ class RiskEngine:
             self.config["decision_threshold"]
         )
 
-        return {
+        result = {
             "fraud_score": round(fraud_score, 4),
             "anomaly_score": round(anomaly_score, 4),
             "risk_score": round(final_score * 100, 2),
@@ -100,47 +104,26 @@ class RiskEngine:
             "alert": bool(prediction),
             "model_version": self.config["version"]
         }
-    def predict_with_explanation(
-        self,
-        transaction,
-        top_n=5
-    ):
 
-        result = self.predict(transaction)
+        return result, anomaly_score
+
+    def _attach_explanation(self, transaction, result, raw_anomaly_score, top_n=5):
 
         if self.fraud_explainer is None:
-
             self.fraud_explainer = FraudExplainer(
-            model=self.rf_model
+                model=self.rf_model
             )
 
         explanation = self.fraud_explainer.explain(
-        transaction,
-        top_n=top_n
-    )
-
-        df = pd.DataFrame(
-            [transaction]
-        )[self.config["features"]]
-
-        df = df.apply(
-            pd.to_numeric,
-            errors="raise"
+            transaction,
+            top_n=top_n
         )
 
-        raw_anomaly = -self.iso_model.score_samples(df)
-
-        anomaly_score = float(
-            self.anomaly_scaler.transform(
-                raw_anomaly.reshape(-1, 1)
-            )[0, 0]
-    )
-
         explanation["anomaly_risk_points"] = (
-            anomaly_score *
+            raw_anomaly_score *
             self.config["iso_weight"] *
             100
-    )
+        )
 
         explanation["reconstructed_risk_score"] = (
             explanation["total_rf_risk_points"] +
@@ -150,3 +133,33 @@ class RiskEngine:
         result["explanation"] = explanation
 
         return result
+
+    def predict(self, transaction, explain_if_alert=False, top_n=5):
+
+        df = self._prepare_dataframe(transaction)
+        result, raw_anomaly_score = self._score_dataframe(df)
+
+        if explain_if_alert and result["alert"]:
+            return self._attach_explanation(
+                transaction,
+                result,
+                raw_anomaly_score,
+                top_n=top_n
+            )
+
+        return result
+
+    def predict_with_explanation(
+        self,
+        transaction,
+        top_n=5
+    ):
+
+        df = self._prepare_dataframe(transaction)
+        result, raw_anomaly_score = self._score_dataframe(df)
+        return self._attach_explanation(
+            transaction,
+            result,
+            raw_anomaly_score,
+            top_n=top_n
+        )
