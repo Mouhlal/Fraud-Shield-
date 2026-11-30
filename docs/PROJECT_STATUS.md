@@ -39,9 +39,9 @@ La **Phase 7** (Backend Django) est partiellement réalisée :
 | Phase 8 | 8.2 Authentication JWT Frontend | COMPLETED | `lint`, `vitest (3/3)`, `build` OK | `76ef7e3` | Oui |
 | Phase 8 | 8.3 Layout & Design System FinTech | COMPLETED | `lint`, `vitest (5/5)`, `build` OK | `85155c1` | Oui |
 | Phase 8 | 8.4 Dashboard Analytique | COMPLETED | `lint`, `vitest (7/7)`, `build` OK | `34f2a19` | Oui |
-| Phase 8 | 8.5 Transactions & Import CSV | COMPLETED | `lint`, `vitest (9/9)`, `build` OK | En cours | En cours |
-| Phase 8 | 8.6 Risk Analysis & Explainable AI (SHAP) | IN_PROGRESS | - | - | - |
-| Phase 8 | 8.7 Alert Management | TODO | - | - | - |
+| Phase 8 | 8.5 Transactions & Import CSV | COMPLETED | `lint`, `vitest (9/9)`, `build` OK | `380080f` | Oui |
+| Phase 8 | 8.6 Risk Analysis & Explainable AI (SHAP) | COMPLETED | `lint`, `vitest (10/10)`, `build` OK | En cours | En cours |
+| Phase 8 | 8.7 Alert Management | IN_PROGRESS | - | - | - |
 | Phase 8 | 8.8 Administration, Modèles & Exports | TODO | - | - | - |
 | Phase 8 | 8.9 Validation & Optimisation Frontend (`v0.8.0`) | TODO | - | - | - |
 | Phase 9 | 9.1 Industrialisation ML | TODO | - | - | - |

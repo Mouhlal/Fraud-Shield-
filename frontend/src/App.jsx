@@ -6,6 +6,7 @@ import { ToastProvider } from "./context/ToastContext";
 import DashboardPage from "./pages/DashboardPage";
 import ImportCsvPage from "./pages/ImportCsvPage";
 import LoginPage from "./pages/LoginPage";
+import RiskAnalysisPage from "./pages/RiskAnalysisPage";
 import TransactionsPage from "./pages/TransactionsPage";
 
 function SectionPlaceholder({ title, description }) {
@@ -31,15 +32,7 @@ export function AppRoutes() {
         <Route path="/" element={<DashboardPage />} />
         <Route path="/transactions" element={<TransactionsPage />} />
         <Route path="/import" element={<ImportCsvPage />} />
-        <Route
-          path="/predict"
-          element={
-            <SectionPlaceholder
-              title="Risk Analysis & SHAP Explainability"
-              description="Single transaction risk scoring and SHAP feature contributions."
-            />
-          }
-        />
+        <Route path="/predict" element={<RiskAnalysisPage />} />
         <Route
           path="/alerts"
           element={
