@@ -6,6 +6,7 @@ import { authApi } from "../api/authApi";
 import { tokenStorage } from "../api/tokenStorage";
 import { AppRoutes } from "../App";
 import { AuthProvider } from "./AuthContext";
+import { ToastProvider } from "./ToastContext";
 
 vi.mock("../api/authApi", () => ({
   authApi: {
@@ -36,9 +37,11 @@ describe("AuthContext and ProtectedRoute", () => {
     const user = userEvent.setup();
     render(
       <MemoryRouter initialEntries={["/login"]}>
-        <AuthProvider>
-          <AppRoutes />
-        </AuthProvider>
+        <ToastProvider>
+          <AuthProvider>
+            <AppRoutes />
+          </AuthProvider>
+        </ToastProvider>
       </MemoryRouter>
     );
 
@@ -46,10 +49,11 @@ describe("AuthContext and ProtectedRoute", () => {
     await user.type(screen.getByLabelText(/Password/i), "Secret123!");
     await user.click(screen.getByRole("button", { name: /Sign in/i }));
 
-    expect(await screen.findByText(/Signed in as analyst1/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Fraud Analytics Dashboard/i)).toBeInTheDocument();
     expect(tokenStorage.getAccessToken()).toBe("acc-123");
     expect(tokenStorage.getRefreshToken()).toBe("ref-456");
 
+    await user.click(screen.getByRole("button", { name: /analyst1/i }));
     await user.click(screen.getByRole("button", { name: /Sign out/i }));
     await waitFor(() => {
       expect(tokenStorage.getAccessToken()).toBeNull();
@@ -65,10 +69,12 @@ describe("AuthContext and ProtectedRoute", () => {
     });
 
     render(
-      <MemoryRouter initialEntries={["/admin/users"]}>
-        <AuthProvider>
-          <AppRoutes />
-        </AuthProvider>
+      <MemoryRouter initialEntries={["/users"]}>
+        <ToastProvider>
+          <AuthProvider>
+            <AppRoutes />
+          </AuthProvider>
+        </ToastProvider>
       </MemoryRouter>
     );
 
