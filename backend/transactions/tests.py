@@ -191,3 +191,109 @@ class CSVImportPipelineTests(APITestCase):
         self.assertEqual(detail_resp.status_code, status.HTTP_200_OK)
         self.assertEqual(detail_resp.data["id"], batch_id)
         self.assertIn("rejected_details", detail_resp.data)
+
+
+class TransactionManagementAPITests(APITestCase):
+    def setUp(self):
+        self.analyst = User.objects.create_user(
+            username="tx_analyst",
+            email="tx_analyst@fraudshield.local",
+            password="StrongPassword123!",
+            role=User.Role.ANALYST,
+        )
+        token_resp = self.client.post(
+            reverse("token_obtain_pair"),
+            {"username": "tx_analyst", "password": "StrongPassword123!"},
+            format="json",
+        )
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {token_resp.data['access']}")
+
+        csv_bytes = _build_csv_bytes([
+            _payload_to_row(NORMAL_TRANSACTION_PAYLOAD, 0),
+            _payload_to_row(FRAUD_TRANSACTION_PAYLOAD, 1),
+        ])
+        upload = SimpleUploadedFile("tx_batch.csv", csv_bytes, content_type="text/csv")
+        resp = self.client.post(reverse("transaction-csv-import"), {"file": upload}, format="multipart")
+        self.batch_id = resp.data["id"]
+
+    def test_transaction_list_and_pagination(self):
+        resp = self.client.get(reverse("transaction-list"), {"page_size": 1})
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(resp.data["count"], 2)
+        self.assertEqual(len(resp.data["results"]), 1)
+        self.assertIn("latest_prediction", resp.data["results"][0])
+
+    def test_transaction_filters_amount_risk_prediction_and_search(self):
+        # Amount filter: fraud sample is 99.99, normal is 9.65
+        high_amount = self.client.get(reverse("transaction-list"), {"min_amount": "50"})
+        self.assertEqual(high_amount.status_code, status.HTTP_200_OK)
+        self.assertEqual(high_amount.data["count"], 1)
+        self.assertEqual(high_amount.data["results"][0]["latest_prediction"]["risk_level"], "CRITICAL")
+
+        low_amount = self.client.get(reverse("transaction-list"), {"max_amount": "20"})
+        self.assertEqual(low_amount.data["count"], 1)
+        self.assertEqual(low_amount.data["results"][0]["latest_prediction"]["prediction"], 0)
+
+        # Risk level & prediction filters
+        critical = self.client.get(reverse("transaction-list"), {"risk_level": "CRITICAL", "prediction": "1"})
+        self.assertEqual(critical.data["count"], 1)
+
+        # Search by batch filename & username
+        by_batch = self.client.get(reverse("transaction-list"), {"search": "tx_batch"})
+        self.assertEqual(by_batch.data["count"], 2)
+
+        by_user = self.client.get(reverse("transaction-list"), {"search": "tx_analyst"})
+        self.assertEqual(by_user.data["count"], 2)
+
+        # Date range filter
+        today = Transaction.objects.first().created_at.date().isoformat()
+        by_date = self.client.get(
+            reverse("transaction-list"),
+            {"created_after": today, "created_before": today},
+        )
+        self.assertEqual(by_date.data["count"], 2)
+
+    def test_transaction_invalid_filters_return_400(self):
+        self.assertEqual(
+            self.client.get(reverse("transaction-list"), {"min_amount": "abc"}).status_code,
+            status.HTTP_400_BAD_REQUEST,
+        )
+        self.assertEqual(
+            self.client.get(reverse("transaction-list"), {"risk_level": "EXTREME"}).status_code,
+            status.HTTP_400_BAD_REQUEST,
+        )
+        self.assertEqual(
+            self.client.get(reverse("transaction-list"), {"created_after": "not-a-date"}).status_code,
+            status.HTTP_400_BAD_REQUEST,
+        )
+        self.assertEqual(
+            self.client.get(reverse("transaction-list"), {"ordering": "invalid_field"}).status_code,
+            status.HTTP_400_BAD_REQUEST,
+        )
+
+    def test_transaction_detail_and_prediction_history(self):
+        tx = Transaction.objects.filter(actual_class=1).first()
+        detail = self.client.get(reverse("transaction-detail", kwargs={"pk": str(tx.id)}))
+        self.assertEqual(detail.status_code, status.HTTP_200_OK)
+        self.assertIn("features", detail.data)
+        self.assertEqual(len(detail.data["predictions"]), 1)
+        self.assertIsNotNone(detail.data["predictions"][0]["explanation"])
+
+        history = self.client.get(reverse("transaction-predictions", kwargs={"pk": str(tx.id)}))
+        self.assertEqual(history.status_code, status.HTTP_200_OK)
+        self.assertEqual(history.data["count"], 1)
+
+    def test_transaction_csv_export(self):
+        resp = self.client.get(reverse("transaction-export"), {"prediction": "1"})
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        self.assertIn("text/csv", resp["Content-Type"])
+        lines = resp.content.decode("utf-8").strip().splitlines()
+        self.assertEqual(len(lines), 2)  # header + 1 fraud row
+        self.assertIn("CRITICAL", lines[1])
+
+    def test_transaction_list_query_count_is_bounded(self):
+        # Verify select_related / prefetch_related prevents N+1 queries (constant 5 queries)
+        with self.assertNumQueries(5):
+            resp = self.client.get(reverse("transaction-list"))
+            self.assertEqual(resp.status_code, status.HTTP_200_OK)
+

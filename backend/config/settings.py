@@ -146,7 +146,7 @@ REST_FRAMEWORK = {
         "drf_spectacular.openapi.AutoSchema",
 
     "DEFAULT_PAGINATION_CLASS":
-        "rest_framework.pagination.PageNumberPagination",
+        "config.pagination.StandardResultsSetPagination",
 
     "PAGE_SIZE": 20,
 }
