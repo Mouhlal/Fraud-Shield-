@@ -2,9 +2,10 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import App from "./App.jsx";
 
-describe("App shell", () => {
-  it("renders the FraudShield initialization heading", () => {
+describe("App authentication routing", () => {
+  it("redirects unauthenticated visitors to the login page", async () => {
+    sessionStorage.clear();
     render(<App />);
-    expect(screen.getByText(/FraudShield Platform/i)).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: /Sign in/i })).toBeInTheDocument();
   });
 });

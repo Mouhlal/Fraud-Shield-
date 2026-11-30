@@ -1,0 +1,77 @@
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { authApi } from "../api/authApi";
+import { tokenStorage } from "../api/tokenStorage";
+import { AppRoutes } from "../App";
+import { AuthProvider } from "./AuthContext";
+
+vi.mock("../api/authApi", () => ({
+  authApi: {
+    login: vi.fn(),
+    getProfile: vi.fn(),
+    updateProfile: vi.fn(),
+    changePassword: vi.fn(),
+    listUsers: vi.fn(),
+    createUser: vi.fn(),
+    updateUser: vi.fn(),
+  },
+}));
+
+describe("AuthContext and ProtectedRoute", () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    vi.clearAllMocks();
+  });
+
+  it("logs in a user, stores tokens in sessionStorage, and signs out cleanly", async () => {
+    authApi.login.mockResolvedValue({ access: "acc-123", refresh: "ref-456" });
+    authApi.getProfile.mockResolvedValue({
+      id: 1,
+      username: "analyst1",
+      role: "ANALYST",
+    });
+
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={["/login"]}>
+        <AuthProvider>
+          <AppRoutes />
+        </AuthProvider>
+      </MemoryRouter>
+    );
+
+    await user.type(screen.getByLabelText(/Username/i), "analyst1");
+    await user.type(screen.getByLabelText(/Password/i), "Secret123!");
+    await user.click(screen.getByRole("button", { name: /Sign in/i }));
+
+    expect(await screen.findByText(/Signed in as analyst1/i)).toBeInTheDocument();
+    expect(tokenStorage.getAccessToken()).toBe("acc-123");
+    expect(tokenStorage.getRefreshToken()).toBe("ref-456");
+
+    await user.click(screen.getByRole("button", { name: /Sign out/i }));
+    await waitFor(() => {
+      expect(tokenStorage.getAccessToken()).toBeNull();
+    });
+  });
+
+  it("shows 403 Forbidden page when ANALYST visits ADMIN-only route", async () => {
+    tokenStorage.setTokens("acc-123", "ref-456");
+    authApi.getProfile.mockResolvedValue({
+      id: 2,
+      username: "analyst2",
+      role: "ANALYST",
+    });
+
+    render(
+      <MemoryRouter initialEntries={["/admin/users"]}>
+        <AuthProvider>
+          <AppRoutes />
+        </AuthProvider>
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText(/403 — Access Restricted/i)).toBeInTheDocument();
+  });
+});

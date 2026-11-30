@@ -1,29 +1,71 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import { ShieldCheck } from "lucide-react";
+import { AuthProvider } from "./context/AuthContext";
+import { useAuth } from "./context/useAuth";
+import ProtectedRoute from "./components/auth/ProtectedRoute";
+import LoginPage from "./pages/LoginPage";
 
-function PlaceholderShell() {
+function AuthenticatedHome() {
+  const { user, logout } = useAuth();
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 p-6">
-      <div className="max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-          <ShieldCheck className="h-6 w-6" />
+    <div className="min-h-screen bg-slate-50 p-8">
+      <div className="mx-auto max-w-2xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-xl font-semibold text-slate-900">
+              FraudShield Workspace
+            </h1>
+            <p className="text-sm text-slate-500">
+              Signed in as {user?.username} ({user?.role})
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={logout}
+            className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+          >
+            Sign out
+          </button>
         </div>
-        <h1 className="text-xl font-semibold text-slate-900">FraudShield Platform</h1>
-        <p className="mt-2 text-sm text-slate-600">
-          React + Vite + Tailwind CSS workspace initialized.
-        </p>
       </div>
     </div>
+  );
+}
+
+function AdminOnlyPreview() {
+  return <div className="p-8">Admin Console</div>;
+}
+
+export function AppRoutes() {
+  return (
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route
+        path="/"
+        element={
+          <ProtectedRoute>
+            <AuthenticatedHome />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/users"
+        element={
+          <ProtectedRoute allowedRoles={["ADMIN"]}>
+            <AdminOnlyPreview />
+          </ProtectedRoute>
+        }
+      />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 }
 
 export default function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<PlaceholderShell />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <AuthProvider>
+        <AppRoutes />
+      </AuthProvider>
     </BrowserRouter>
   );
 }
