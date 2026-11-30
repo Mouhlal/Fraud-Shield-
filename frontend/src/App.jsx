@@ -4,7 +4,9 @@ import { AppLayout } from "./components/layout/AppLayout";
 import { AuthProvider } from "./context/AuthContext";
 import { ToastProvider } from "./context/ToastContext";
 import DashboardPage from "./pages/DashboardPage";
+import ImportCsvPage from "./pages/ImportCsvPage";
 import LoginPage from "./pages/LoginPage";
+import TransactionsPage from "./pages/TransactionsPage";
 
 function SectionPlaceholder({ title, description }) {
   return (
@@ -27,24 +29,8 @@ export function AppRoutes() {
         }
       >
         <Route path="/" element={<DashboardPage />} />
-        <Route
-          path="/transactions"
-          element={
-            <SectionPlaceholder
-              title="Transactions"
-              description="Transaction history, filters, and prediction log."
-            />
-          }
-        />
-        <Route
-          path="/import"
-          element={
-            <SectionPlaceholder
-              title="CSV Import"
-              description="Batch upload and validation."
-            />
-          }
-        />
+        <Route path="/transactions" element={<TransactionsPage />} />
+        <Route path="/import" element={<ImportCsvPage />} />
         <Route
           path="/predict"
           element={
