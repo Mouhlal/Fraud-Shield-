@@ -63,4 +63,5 @@ urlpatterns = [
     ),
     path("api/auth/", include("accounts.urls")),
     path("api/predictions/", include("predictions.urls")),
+    path("api/transactions/", include("transactions.urls")),
 ]

@@ -9,7 +9,8 @@ class TransactionAdmin(admin.ModelAdmin):
         "id",
         "amount",
         "actual_class",
-        "created_at"
+        "batch",
+        "created_at",
     )
 
     list_filter = ("actual_class", "created_at")
@@ -26,7 +27,10 @@ class ImportBatchAdmin(admin.ModelAdmin):
         "total_rows",
         "processed_rows",
         "rejected_rows",
-        "created_at"
+        "alerts_created",
+        "created_at",
+        "completed_at",
     )
 
-    list_filter = ("status",)
+    list_filter = ("status", "created_at")
+    search_fields = ("file_name", "id")

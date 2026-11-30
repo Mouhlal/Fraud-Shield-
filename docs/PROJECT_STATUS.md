@@ -29,9 +29,9 @@ La **Phase 7** (Backend Django) est partiellement réalisée :
 | Phase 6 | Explainable AI (SHAP) | COMPLETED | `tests/test_explainability.py` | `0a79364` | Oui |
 | Phase 7 | 7.1 Initialisation Backend Django | COMPLETED | `manage.py check` | `4a10ad8` | Oui |
 | Phase 7 | 7.2 Database & Authentication JWT | COMPLETED | `accounts.tests` (4/4 OK) | `4a10ad8` | Oui |
-| Phase 7 | 7.3 Validation intégration ML & API | COMPLETED | `predictions.tests` (6/6 OK) + ML tests OK | En cours | En cours |
-| Phase 7 | 7.4.1 Import CSV validé | IN_PROGRESS | À écrire | En attente | Non |
-| Phase 7 | 7.4.2 Transaction Management & Filtres | TODO | - | - | - |
+| Phase 7 | 7.3 Validation intégration ML & API | COMPLETED | `predictions.tests` (6/6 OK) + ML tests OK | `d459da4` | Oui |
+| Phase 7 | 7.4.1 Import CSV validé | COMPLETED | `transactions.tests` (6/6 OK) | En cours | En cours |
+| Phase 7 | 7.4.2 Transaction Management & Filtres | IN_PROGRESS | - | - | - |
 | Phase 7 | 7.4.3 Alert Management (Human-in-the-loop) | TODO | - | - | - |
 | Phase 7 | 7.5 Dashboard API & Analytics | TODO | - | - | - |
 | Phase 7 | 7.6 Finalisation Backend, Sécurité & Docs (`v0.7.0`) | TODO | - | - | - |
