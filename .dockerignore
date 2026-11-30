@@ -1,0 +1,17 @@
+.git
+.venv
+venv
+__pycache__
+*.pyc
+.env
+.env.*
+!.env.example
+data/
+notebooks/
+frontend/node_modules
+frontend/dist
+artifacts/models/
+*.joblib
+*.pkl
+.pytest_cache
+.DS_Store
