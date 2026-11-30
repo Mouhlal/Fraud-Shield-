@@ -79,3 +79,96 @@ class AuthenticationAndPermissionsTests(APITestCase):
         allowed = self.client.get(reverse("users"))
         self.assertEqual(allowed.status_code, status.HTTP_200_OK)
         self.assertEqual(allowed.data["count"], 3)
+
+    def test_admin_can_create_and_update_users_with_self_protection(self):
+        admin_token = self._get_tokens("admin_user", "StrongPassword123!").data["access"]
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {admin_token}")
+
+        create_resp = self.client.post(
+            reverse("users"),
+            {
+                "username": "new_analyst",
+                "email": "new@fraudshield.local",
+                "first_name": "New",
+                "last_name": "Analyst",
+                "role": User.Role.ANALYST,
+                "password": "StrongPassword123!",
+            },
+            format="json",
+        )
+        self.assertEqual(create_resp.status_code, status.HTTP_201_CREATED)
+        new_id = create_resp.data["id"]
+
+        # Update role and deactivate
+        patch_resp = self.client.patch(
+            reverse("user-detail", kwargs={"pk": new_id}),
+            {"role": User.Role.ADMIN, "is_active": False},
+            format="json",
+        )
+        self.assertEqual(patch_resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(patch_resp.data["role"], User.Role.ADMIN)
+        self.assertFalse(patch_resp.data["is_active"])
+
+        # Admin cannot deactivate or demote themselves
+        self_deactivate = self.client.patch(
+            reverse("user-detail", kwargs={"pk": self.admin.id}),
+            {"is_active": False},
+            format="json",
+        )
+        self.assertEqual(self_deactivate.status_code, status.HTTP_400_BAD_REQUEST)
+
+        self_demote = self.client.patch(
+            reverse("user-detail", kwargs={"pk": self.admin.id}),
+            {"role": User.Role.ANALYST},
+            format="json",
+        )
+        self.assertEqual(self_demote.status_code, status.HTTP_400_BAD_REQUEST)
+
+        # Analyst cannot access user creation or update
+        analyst_token = self._get_tokens("analyst_user", "StrongPassword123!").data["access"]
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {analyst_token}")
+        self.assertEqual(
+            self.client.post(reverse("users"), {"username": "x"}, format="json").status_code,
+            status.HTTP_403_FORBIDDEN,
+        )
+        self.assertEqual(
+            self.client.patch(reverse("user-detail", kwargs={"pk": new_id}), {"is_active": True}, format="json").status_code,
+            status.HTTP_403_FORBIDDEN,
+        )
+
+    def test_profile_update_and_password_change(self):
+        analyst_token = self._get_tokens("analyst_user", "StrongPassword123!").data["access"]
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {analyst_token}")
+
+        patch_profile = self.client.patch(
+            reverse("profile"),
+            {"first_name": "Updated", "last_name": "Name", "role": "ADMIN"},
+            format="json",
+        )
+        self.assertEqual(patch_profile.status_code, status.HTTP_200_OK)
+        self.assertEqual(patch_profile.data["first_name"], "Updated")
+        self.assertEqual(patch_profile.data["role"], User.Role.ANALYST)
+
+        pw_resp = self.client.post(
+            reverse("change-password"),
+            {
+                "current_password": "StrongPassword123!",
+                "new_password": "AnotherStrongPassword456!",
+            },
+            format="json",
+        )
+        self.assertEqual(pw_resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            self._get_tokens("analyst_user", "AnotherStrongPassword456!").status_code,
+            status.HTTP_200_OK,
+        )
+
+    def test_openapi_schema_and_health_endpoints(self):
+        health = self.client.get("/api/health/")
+        self.assertEqual(health.status_code, status.HTTP_200_OK)
+        self.assertEqual(health.data["status"], "ok")
+
+        schema = self.client.get(reverse("schema"))
+        self.assertEqual(schema.status_code, status.HTTP_200_OK)
+        docs = self.client.get(reverse("swagger-ui"))
+        self.assertEqual(docs.status_code, status.HTTP_200_OK)

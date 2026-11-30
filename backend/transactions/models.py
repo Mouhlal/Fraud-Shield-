@@ -3,6 +3,7 @@ import uuid
 from django.conf import settings
 from django.core.validators import MinValueValidator
 from django.db import models
+from django.db.models import Q
 
 
 class ImportBatch(models.Model):
@@ -104,6 +105,24 @@ class Transaction(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["created_at"], name="tx_created_at_idx"),
+            models.Index(fields=["amount"], name="tx_amount_idx"),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(time__gte=0),
+                name="tx_time_non_negative",
+            ),
+            models.CheckConstraint(
+                condition=Q(amount__gte=0),
+                name="tx_amount_non_negative",
+            ),
+            models.CheckConstraint(
+                condition=Q(actual_class__in=[0, 1]) | Q(actual_class__isnull=True),
+                name="tx_actual_class_valid",
+            ),
+        ]
 
     def __str__(self):
         return str(self.id)

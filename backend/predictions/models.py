@@ -1,6 +1,7 @@
 import uuid
 
 from django.db import models
+from django.db.models import Q
 from django.core.validators import (
     MinValueValidator,
     MaxValueValidator
@@ -81,6 +82,36 @@ class Prediction(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["created_at"], name="pred_created_at_idx"),
+            models.Index(fields=["prediction", "risk_level"], name="pred_label_level_idx"),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(fraud_score__gte=0, fraud_score__lte=1),
+                name="pred_fraud_score_range",
+            ),
+            models.CheckConstraint(
+                condition=Q(anomaly_score__gte=0, anomaly_score__lte=1),
+                name="pred_anomaly_score_range",
+            ),
+            models.CheckConstraint(
+                condition=Q(risk_score__gte=0, risk_score__lte=100),
+                name="pred_risk_score_range",
+            ),
+            models.CheckConstraint(
+                condition=Q(decision_threshold__gte=0, decision_threshold__lte=1),
+                name="pred_threshold_range",
+            ),
+            models.CheckConstraint(
+                condition=Q(prediction__in=[0, 1]),
+                name="pred_label_valid",
+            ),
+            models.CheckConstraint(
+                condition=Q(risk_level__in=["LOW", "MEDIUM", "HIGH", "CRITICAL"]),
+                name="pred_risk_level_valid",
+            ),
+        ]
 
     def __str__(self):
         return f"{self.transaction_id} - {self.risk_score}"

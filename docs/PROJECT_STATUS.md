@@ -33,9 +33,9 @@ La **Phase 7** (Backend Django) est partiellement réalisée :
 | Phase 7 | 7.4.1 Import CSV validé | COMPLETED | `transactions.tests` (6/6 OK) | `81e20a2` | Oui |
 | Phase 7 | 7.4.2 Transaction Management & Filtres | COMPLETED | `transactions.tests` (12/12 OK) | `1639df5` | Oui |
 | Phase 7 | 7.4.3 Alert Management (Human-in-the-loop) | COMPLETED | `alerts.tests` (5/5 OK) | `53ea911` | Oui |
-| Phase 7 | 7.5 Dashboard API & Analytics | COMPLETED | `dashboard.tests` (5/5 OK) | En cours | En cours |
-| Phase 7 | 7.6 Finalisation Backend, Sécurité & Docs (`v0.7.0`) | IN_PROGRESS | - | - | - |
-| Phase 8 | 8.1 Initialisation React + Vite + Tailwind | TODO | - | - | - |
+| Phase 7 | 7.5 Dashboard API & Analytics | COMPLETED | `dashboard.tests` (5/5 OK) | `151f1b6` | Oui |
+| Phase 7 | 7.6 Finalisation Backend, Sécurité & Docs (`v0.7.0`) | COMPLETED | `36/36 tests OK` + OpenAPI valid | En cours | En cours |
+| Phase 8 | 8.1 Initialisation React + Vite + Tailwind | IN_PROGRESS | - | - | - |
 | Phase 8 | 8.2 Authentication JWT Frontend | TODO | - | - | - |
 | Phase 8 | 8.3 Layout & Design System FinTech | TODO | - | - | - |
 | Phase 8 | 8.4 Dashboard Analytique | TODO | - | - | - |

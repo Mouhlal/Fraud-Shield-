@@ -13,12 +13,15 @@ from rest_framework_simplejwt.views import (
     TokenRefreshView
 )
 
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from drf_spectacular.views import (
     SpectacularAPIView,
     SpectacularSwaggerView
 )
 
 
+@extend_schema(responses={200: OpenApiTypes.OBJECT})
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def health_check(request):

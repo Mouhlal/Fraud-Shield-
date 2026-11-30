@@ -149,6 +149,9 @@ REST_FRAMEWORK = {
         "config.pagination.StandardResultsSetPagination",
 
     "PAGE_SIZE": 20,
+
+    "EXCEPTION_HANDLER":
+        "config.exceptions.custom_exception_handler",
 }
 
 
@@ -173,11 +176,50 @@ CORS_ALLOWED_ORIGINS = [
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "FraudShield API",
-
-    "DESCRIPTION":
-        "Intelligent Financial Fraud Detection Platform",
-
+    "DESCRIPTION": (
+        "Intelligent Financial Fraud Detection Platform powered by Hybrid ML "
+        "(Random Forest + Isolation Forest), SHAP Explainable AI, and Human-in-the-Loop Alerting."
+    ),
     "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "ENUM_NAME_OVERRIDES": {
+        "ImportBatchStatusEnum": "transactions.models.ImportBatch.Status",
+        "AlertStatusEnum": "alerts.models.Alert.Status",
+        "TransactionActualClassEnum": [(0, "Normal"), (1, "Fraud")],
+    },
+}
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "standard": {
+            "format": "[{asctime}] {levelname} {name}: {message}",
+            "style": "{",
+        },
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "standard",
+        },
+    },
+    "loggers": {
+        "django": {
+            "handlers": ["console"],
+            "level": os.getenv("DJANGO_LOG_LEVEL", "WARNING"),
+        },
+        "fraudshield": {
+            "handlers": ["console"],
+            "level": os.getenv("FRAUDSHIELD_LOG_LEVEL", "INFO"),
+            "propagate": False,
+        },
+        "fraudshield.audit": {
+            "handlers": ["console"],
+            "level": "INFO",
+            "propagate": False,
+        },
+    },
 }
 
 # Internationalization
@@ -197,6 +239,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

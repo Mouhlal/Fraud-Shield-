@@ -2,6 +2,7 @@ import uuid
 
 from django.conf import settings
 from django.db import models
+from django.db.models import Q
 
 
 class Alert(models.Model):
@@ -67,6 +68,15 @@ class Alert(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["created_at"], name="alert_created_at_idx"),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(status__in=["OPEN", "UNDER_REVIEW", "CONFIRMED", "DISMISSED"]),
+                name="alert_status_valid",
+            ),
+        ]
 
     def can_transition_to(self, target_status):
         return target_status in self.ALLOWED_TRANSITIONS.get(self.status, set())

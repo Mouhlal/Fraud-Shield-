@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.db import IntegrityError, transaction as db_transaction
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
@@ -208,3 +209,33 @@ class MLAndPredictionAPITests(APITestCase):
         )
         self.assertEqual(detail_resp.status_code, status.HTTP_200_OK)
         self.assertEqual(detail_resp.data["id"], pred_id)
+
+    def test_database_constraints_enforce_score_and_amount_bounds(self):
+        with self.assertRaises(IntegrityError):
+            with db_transaction.atomic():
+                Transaction.objects.create(
+                    time=-10.0,
+                    amount=10.0,
+                    features={},
+                    created_by=self.analyst,
+                )
+
+        tx = Transaction.objects.create(
+            time=10.0,
+            amount=10.0,
+            features={},
+            created_by=self.analyst,
+        )
+        with self.assertRaises(IntegrityError):
+            with db_transaction.atomic():
+                Prediction.objects.create(
+                    transaction=tx,
+                    fraud_score=1.5,
+                    anomaly_score=0.2,
+                    risk_score=50.0,
+                    risk_level=Prediction.RiskLevel.MEDIUM,
+                    prediction=1,
+                    alert=True,
+                    model_version="1.0.0",
+                    decision_threshold=0.476,
+                )

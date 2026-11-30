@@ -84,7 +84,7 @@ class AlertListSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = fields
 
-    def get_allowed_transitions(self, obj):
+    def get_allowed_transitions(self, obj) -> list[str]:
         return sorted(Alert.ALLOWED_TRANSITIONS.get(obj.status, set()))
 
 

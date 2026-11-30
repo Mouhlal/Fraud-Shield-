@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from predictions.models import Prediction
@@ -62,11 +63,11 @@ class PredictionSummarySerializer(serializers.ModelSerializer):
         ]
         read_only_fields = fields
 
-    def get_alert_id(self, obj):
+    def get_alert_id(self, obj) -> str | None:
         alert_obj = getattr(obj, "alert_details", None)
         return str(alert_obj.id) if alert_obj else None
 
-    def get_alert_status(self, obj):
+    def get_alert_status(self, obj) -> str | None:
         alert_obj = getattr(obj, "alert_details", None)
         return alert_obj.status if alert_obj else None
 
@@ -99,6 +100,7 @@ class TransactionListSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = fields
 
+    @extend_schema_field(PredictionSummarySerializer(allow_null=True))
     def get_latest_prediction(self, obj):
         # Use prefetched predictions ordered by -created_at (Meta.ordering)
         predictions = list(obj.predictions.all())
