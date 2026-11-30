@@ -3,6 +3,7 @@ import ProtectedRoute from "./components/auth/ProtectedRoute";
 import { AppLayout } from "./components/layout/AppLayout";
 import { AuthProvider } from "./context/AuthContext";
 import { ToastProvider } from "./context/ToastContext";
+import AlertsPage from "./pages/AlertsPage";
 import DashboardPage from "./pages/DashboardPage";
 import ImportCsvPage from "./pages/ImportCsvPage";
 import LoginPage from "./pages/LoginPage";
@@ -33,15 +34,7 @@ export function AppRoutes() {
         <Route path="/transactions" element={<TransactionsPage />} />
         <Route path="/import" element={<ImportCsvPage />} />
         <Route path="/predict" element={<RiskAnalysisPage />} />
-        <Route
-          path="/alerts"
-          element={
-            <SectionPlaceholder
-              title="Alert Queue"
-              description="Human-in-the-loop fraud alert investigation."
-            />
-          }
-        />
+        <Route path="/alerts" element={<AlertsPage />} />
         <Route
           path="/models"
           element={
