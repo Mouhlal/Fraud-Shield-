@@ -2,7 +2,7 @@ from django.db import transaction as db_transaction
 
 from transactions.models import Transaction
 from predictions.models import Prediction
-from alerts.models import Alert
+from alerts.models import Alert, AlertHistory
 
 from .ml_service import predict_transaction
 
@@ -40,9 +40,16 @@ def process_transaction(data, user, batch=None):
 
         if prediction.alert:
 
-            Alert.objects.create(
+            alert = Alert.objects.create(
                 prediction=prediction,
                 status=Alert.Status.OPEN
+            )
+            AlertHistory.objects.create(
+                alert=alert,
+                actor=user,
+                action=AlertHistory.Action.CREATED,
+                new_status=Alert.Status.OPEN,
+                note="Alert automatically generated from ML risk engine.",
             )
 
     return prediction
