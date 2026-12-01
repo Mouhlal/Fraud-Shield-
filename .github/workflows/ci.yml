@@ -15,7 +15,7 @@ jobs:
 
       - name: Verify no sensitive files are tracked
         run: |
-          if git ls-files | grep -E '(^\.env$|^\.env\.|\.joblib$|\.pkl$|^data/.*\.csv$)'; then
+          if git ls-files | grep -vE '^\.env\.example$' | grep -E '(^\.env$|^\.env\.|\.joblib$|\.pkl$|^data/.*\.csv$)'; then
             echo "ERROR: Sensitive or large binary/dataset file tracked in Git!"
             exit 1
           fi
@@ -67,7 +67,7 @@ jobs:
 
       - name: Lint Python codebase
         run: |
-          ruff check ml backend tests --select E9,F63,F7,F82
+          ruff check ml backend pipelines tests --select E9,F63,F7,F82
 
       - name: Generate lightweight CI ML artifacts
         run: |
@@ -75,7 +75,7 @@ jobs:
 
       - name: Run ML pipeline tests
         run: |
-          PYTHONPATH=. python -m unittest tests/test_ml_pipeline.py -v
+          PYTHONPATH=. python -m unittest tests/test_ml_pipeline.py tests/test_pipelines.py -v
 
       - name: Verify Django migrations and OpenAPI schema
         run: |

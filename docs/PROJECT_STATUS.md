@@ -1,7 +1,7 @@
 # FraudShield — État d'avancement du projet (PROJECT_STATUS)
 
-> Dernière mise à jour : 2026-11-30  
-> Branche active : `main` (HEAD : `4a10ad8`)
+> Dernière mise à jour : 2026-12-01  
+> Branche active : `main` (Release `v1.0.0`)
 
 ---
 
@@ -45,12 +45,12 @@ La **Phase 7** (Backend Django) est partiellement réalisée :
 | Phase 8 | 8.8 Administration, Modèles & Exports | COMPLETED | `lint`, `vitest (14/14)`, `build` OK | `6dfc02c` | Oui |
 | Phase 8 | 8.9 Validation & Optimisation Frontend (`v0.8.0`) | COMPLETED | `lint`, `vitest (17/17)`, `build` OK | `3144300` | Oui |
 | Phase 9 | 9.1 Industrialisation ML | COMPLETED | `test_ml_pipeline` (5/5) + ML tests OK | `8da6a9e` | Oui |
-| Phase 9 | 9.2 Dockerisation complète | COMPLETED | `docker compose config` valid (daemon arrêté localement) | En cours | En cours |
-| Phase 9 | 9.3 CI/CD GitHub Actions | IN_PROGRESS | - | - | - |
-| Phase 9 | 9.4 Data Engineering avec Airflow (Extension) | TODO | - | - | - |
-| Phase 9 | 9.5 Streaming avec Kafka (Extension) | TODO | - | - | - |
-| Phase 9 | 9.6 Documentation finale | TODO | - | - | - |
-| Phase 9 | 9.7 Final Release (`v1.0.0`) | TODO | - | - | - |
+| Phase 9 | 9.2 Dockerisation complète | COMPLETED | `docker compose config` valid + PostgreSQL 16 migrations OK | `cc2c220` | Oui |
+| Phase 9 | 9.3 CI/CD GitHub Actions | COMPLETED | `.github/workflows/ci.yml` + `generate_ci_artifacts.py` | `c19f872` | Oui |
+| Phase 9 | 9.4 Data Engineering avec Airflow (Extension) | COMPLETED | `tests/test_pipelines.py` (3/3 OK, inclus DAG optionnel) | Release `v1.0.0` | Oui |
+| Phase 9 | 9.5 Streaming avec Kafka (Extension) | COMPLETED | `tests/test_pipelines.py` (3/3 OK, processeur temps réel) | Release `v1.0.0` | Oui |
+| Phase 9 | 9.6 Documentation finale | COMPLETED | `README.md` + `pipelines/README.md` + OpenAPI `/api/docs/` | Release `v1.0.0` | Oui |
+| Phase 9 | 9.7 Final Release (`v1.0.0`) | COMPLETED | `36/36` Django + `8/8` ML/Pipelines + `17/17` Vitest + `build` OK | `v1.0.0` | Oui |
 
 ---
 
